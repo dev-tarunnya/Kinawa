@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kinawa — World Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="css/style.css">
+
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-ring"></div>
+  <div class="loading-text">Charting Kinawa</div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <div class="planet-icon" aria-hidden="true"></div>
+      <div>
+        <div class="header-title"><span>Kinawa</span> World Map</div>
+        <div class="header-subtitle">Urban Fantasy Cartography</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Map regions">
+      <button class="nav-tab active" role="tab" data-view="master" aria-selected="true">
+        <i class="fas fa-globe-americas" style="margin-right:5px;font-size:11px"></i> World
+      </button>
+      <button class="nav-tab" role="tab" data-view="nheena" aria-selected="false">
+        <span class="dot" style="background:var(--nheena)"></span>Nheena
+      </button>
+      <button class="nav-tab" role="tab" data-view="pesca" aria-selected="false">
+        <span class="dot" style="background:var(--pesca)"></span>Pesca
+      </button>
+      <button class="nav-tab" role="tab" data-view="gea" aria-selected="false">
+        <span class="dot" style="background:var(--gea)"></span>Gea
+      </button>
+      <button class="nav-tab" role="tab" data-view="sailors" aria-selected="false">
+        <span class="dot" style="background:#60a5fa"></span>Sailors
+      </button>
+      <button class="nav-tab" role="tab" data-view="fallad" aria-selected="false">
+        <span class="dot" style="background:var(--fallad)"></span>Fallad
+      </button>
+    </nav>
+
+    <div class="header-right">
+      <button class="btn-icon" id="togglePanel" title="Toggle Info Panel" aria-label="Toggle info panel">
+        <i class="fas fa-columns"></i>
+      </button>
+      <button class="btn-icon" id="resetView" title="Reset View" aria-label="Reset map view">
+        <i class="fas fa-compress-arrows-alt"></i>
+      </button>
+      <button class="btn-icon" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">
+        <i class="fas fa-expand"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile nav -->
+  <div class="mobile-nav" role="tablist" aria-label="Map regions">
+    <button class="nav-tab active" role="tab" data-view="master">World</button>
+    <button class="nav-tab" role="tab" data-view="nheena">Nheena</button>
+    <button class="nav-tab" role="tab" data-view="pesca">Pesca</button>
+    <button class="nav-tab" role="tab" data-view="gea">Gea</button>
+    <button class="nav-tab" role="tab" data-view="sailors">Sailors</button>
+    <button class="nav-tab" role="tab" data-view="fallad">Fallad</button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Map viewport -->
+    <div class="map-viewport" id="mapViewport">
+      <div class="grid-overlay"></div>
+
+      <!-- Master map -->
+      <div class="map-container" id="mapContainer">
+        <img
+          class="map-image"
+          id="masterMapImg"
+          src="https://z-cdn-media.chatglm.cn/files/41e56ed9-07db-4a69-98a0-0afb18e5c11b.png?auth_key=1883342652-1f9c1c39d0de48d8b3c16e84453aef59-0-db48104f935904aa1e5d495f44374d37"
+          alt="Kinawa World Map — Master view showing all landmasses"
+          draggable="false"
+        />
+        <!-- Hotspots will be injected by JS -->
+      </div>
+
+      <!-- Detail map overlay -->
+      <div class="detail-map-panel" id="detailPanel">
+        <div class="detail-map-inner">
+          <div class="detail-title" id="detailTitle"></div>
+          <button class="detail-close" id="detailClose" aria-label="Close detail view">
+            <i class="fas fa-times"></i>
+          </button>
+          <img id="detailMapImg" src="" alt="Detail map" draggable="false" />
+        </div>
+      </div>
+
+      <!-- Zoom controls -->
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomIn" aria-label="Zoom in"><i class="fas fa-plus"></i></button>
+        <button class="zoom-btn" id="zoomOut" aria-label="Zoom out"><i class="fas fa-minus"></i></button>
+        <button class="zoom-btn" id="zoomFit" aria-label="Fit to view" style="margin-top:4px"><i class="fas fa-crosshairs"></i></button>
+      </div>
+
+      <!-- Coordinates -->
+      <div class="coords" id="coordsDisplay">LAT 0.00 / LON 0.00</div>
+
+      <!-- Compass rose -->
+      <div class="compass" id="compassEl">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <circle cx="50" cy="50" r="30" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+          <!-- N -->
+          <polygon points="50,6 54,42 50,38 46,42" fill="#d4a853" opacity="0.9"/>
+          <!-- S -->
+          <polygon points="50,94 54,58 50,62 46,58" fill="rgba(255,255,255,0.2)"/>
+          <!-- E -->
+          <polygon points="94,50 58,46 62,50 58,54" fill="rgba(255,255,255,0.15)"/>
+          <!-- W -->
+          <polygon points="6,50 42,46 38,50 42,54" fill="rgba(255,255,255,0.15)"/>
+          <text x="50" y="20" text-anchor="middle" fill="#d4a853" font-family="Cinzel, serif" font-size="10" font-weight="700">N</text>
+          <text x="50" y="90" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-family="Cinzel, serif" font-size="9">S</text>
+          <text x="84" y="53" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-family="Cinzel, serif" font-size="9">E</text>
+          <text x="16" y="53" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-family="Cinzel, serif" font-size="9">W</text>
+        </svg>
+      </div>
+
+      <!-- Minimap -->
+      <div class="minimap" id="minimap">
+        <img
+          src="https://z-cdn-media.chatglm.cn/files/41e56ed9-07db-4a69-98a0-0afb18e5c11b.png?auth_key=1883342652-1f9c1c39d0de48d8b3c16e84453aef59-0-db48104f935904aa1e5d495f44374d37"
+          alt="Minimap"
+          draggable="false"
+        />
+        <div class="minimap-viewport" id="minimapViewport"></div>
+      </div>
+    </div>
+
+    <!-- Side Panel -->
+    <aside class="side-panel" id="sidePanel" aria-label="Map information panel">
+      <!-- Legend -->
+      <div class="panel-section">
+        <div class="panel-section-title">
+          <i class="fas fa-palette"></i> Affiliation Legend
+        </div>
+        <div class="legend-list" id="legendList"></div>
+      </div>
+
+      <!-- Region Info -->
+      <div class="panel-section" id="regionInfoSection">
+        <div class="panel-section-title">
+          <i class="fas fa-map-marked-alt"></i> Region Intelligence
+        </div>
+        <div id="regionInfoContent">
+          <div style="text-align:center;padding:30px 0;color:var(--fg-dim);font-size:13px;">
+            <i class="fas fa-mouse-pointer" style="font-size:20px;display:block;margin-bottom:10px;opacity:0.4"></i>
+            Select a region tab or click a hotspot on the map to view details
+          </div>
+        </div>
+      </div>
+
+      <!-- Map Notes -->
+      <div class="panel-section">
+        <div class="panel-section-title">
+          <i class="fas fa-scroll"></i> Cartographer Notes
+        </div>
+        <div style="font-size:12px;color:var(--fg-muted);line-height:1.7;">
+          <p style="margin-bottom:10px;">
+            This map represents the known landmasses of the planet <strong style="color:var(--accent)">Kinawa</strong> — a world where modern technology coexists with arcane forces.
+          </p>
+          <p style="margin-bottom:10px">
+            <span style="color:var(--pesca)">Yellow markers</span> on the world map denote strategic military installations: <em>Caesar's Base</em> and <em>The Fortress</em>.
+          </p>
+          <p>
+            Territories without letter designation (<span style="color:var(--unclaimed)">—</span>) remain unclaimed by any major affiliation. Boundary accuracy is subject to ongoing geopolitical shifts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Scale reference -->
+      <div class="panel-section">
+        <div class="panel-section-title">
+          <i class="fas fa-ruler"></i> Scale Reference
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-dim));border-radius:1px;position:relative;">
+            <div style="position:absolute;left:0;top:-3px;bottom:-3px;width:2px;background:var(--accent)"></div>
+            <div style="position:absolute;right:0;top:-3px;bottom:-3px;width:2px;background:var(--accent-dim)"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--fg-dim);letter-spacing:1px;">
+          <span>0</span>
+          <span style="color:var(--fg-muted)">500 LEAGUES</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-left">
+      <div class="status-dot"></div>
+      <span>Cartographic Data Loaded</span>
+      <div class="footer-sep"></div>
+      <span id="imageLoadStatus">6 regions</span>
+    </div>
+    <div class="footer-right">
+      <span>Kinawa Project — Interior Book Map</span>
+      <div class="footer-sep"></div>
+      <span> Design & Developed By  <a href="https://github.com/dev-tarunnya ">Tapos Chandra Das</a> </span>
+    </div>
+  </footer>
+</div>
+<script src="js/test.js"></script>
+
+</body>
+</html>
